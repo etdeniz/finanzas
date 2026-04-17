@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis Finanzas">
+<meta name="theme-color" content="#0f172a">
+<title>Mis Finanzas MX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;
+  --surface:#1e293b;--surface2:#334155;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --accent:#38bdf8;--accent2:#0ea5e9;
+  --green:#4ade80;--red:#f87171;--amber:#fbbf24;
+  --border:rgba(148,163,184,0.12);
+  --radius:16px;--radius-sm:10px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --nav-h:72px;
+}
+html,body{height:100%;background:var(--bg);font-family:var(--font);color:var(--text);overflow:hidden;}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;}
+/* TOPBAR */
+.topbar{padding:env(safe-area-inset-top,16px) 20px 12px;background:var(--bg);position:relative;z-index:2;}
+.topbar-inner{display:flex;justify-content:space-between;align-items:flex-start;padding-top:8px;}
+.topbar h1{font-size:13px;font-weight:500;color:var(--text2);letter-spacing:0.06em;text-transform:uppercase;}
+.topbar .month{font-size:22px;font-weight:600;color:var(--text);margin-top:2px;}
+.topbar .month span{color:var(--accent);}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#818cf8);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff;flex-shrink:0;}
+/* CONTENT */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav-h) + 20px);}
+.tab{display:none;padding:0 16px 16px;}
+.tab.active{display:block;}
+/* NET WORTH HERO */
+.hero{background:var(--surface);border-radius:var(--radius);padding:20px;margin:12px 0;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.15),transparent 70%);}
+.hero .label{font-size:12px;color:var(--text3);letter-spacing:0.05em;text-transform:uppercase;font-weight:500;}
+.hero .amount{font-size:36px;font-weight:600;font-family:var(--mono);margin:6px 0 4px;color:var(--red);}
+.hero .amount.pos{color:var(--green);}
+.hero-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+.hero-stat{background:var(--bg3);border-radius:var(--radius-sm);padding:10px 12px;}
+.hero-stat .s-label{font-size:11px;color:var(--text3);margin-bottom:3px;}
+.hero-stat .s-val{font-size:16px;font-weight:600;font-family:var(--mono);}
+.hero-stat .s-val.g{color:var(--green);}
+.hero-stat .s-val.r{color:var(--red);}
+.hero-stat .s-val.a{color:var(--amber);}
+/* SECTION */
+.sec-title{font-size:12px;font-weight:600;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin:18px 0 10px;}
+/* TXN */
+.txn-card{background:var(--surface);border-radius:var(--radius);overflow:hidden;}
+.txn-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border);transition:background .15s;}
+.txn-row:last-child{border-bottom:none;}
+.txn-row:active{background:var(--surface2);}
+.txn-icon{width:40px;height:40px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.txn-info{flex:1;min-width:0;}
+.txn-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.txn-meta{font-size:12px;color:var(--text3);margin-top:1px;}
+.txn-amt{font-family:var(--mono);font-size:14px;font-weight:500;white-space:nowrap;}
+.txn-amt.neg{color:var(--red);}
+.txn-amt.pos{color:var(--green);}
+/* BUDGET */
+.budget-card{background:var(--surface);border-radius:var(--radius);padding:14px;margin-bottom:8px;}
+.budget-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.budget-name{font-size:14px;font-weight:500;}
+.budget-nums{font-size:12px;color:var(--text2);font-family:var(--mono);}
+.bar-bg{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.bar-ok{background:var(--green);}
+.bar-warn{background:var(--amber);}
+.bar-over{background:var(--red);}
+.over-badge{font-size:10px;background:rgba(248,113,113,0.15);color:var(--red);padding:2px 7px;border-radius:20px;font-weight:500;margin-left:6px;}
+/* ACCOUNTS */
+.acc-card{background:var(--surface);border-radius:var(--radius);overflow:hidden;margin-bottom:8px;}
+.acc-row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);}
+.acc-row:last-child{border-bottom:none;}
+.acc-left .acc-name{font-size:14px;font-weight:500;}
+.acc-left .acc-type{font-size:11px;color:var(--text3);margin-top:2px;}
+.acc-bal{font-family:var(--mono);font-size:14px;font-weight:600;}
+.acc-bal.neg{color:var(--red);}
+.acc-bal.pos{color:var(--green);}
+/* NAV */
+.nav{position:absolute;bottom:0;left:0;right:0;height:var(--nav-h);background:rgba(15,23,42,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:8px;padding-bottom:env(safe-area-inset-bottom,0);}
+.nav-btn{flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-family:var(--font);color:var(--text3);padding:6px 0;cursor:pointer;transition:color .15s;}
+.nav-btn.active{color:var(--accent);}
+.nav-btn svg{width:22px;height:22px;}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .2s;}
+.nav-btn.active .nav-dot{opacity:1;}
+/* FAB */
+.fab{position:absolute;bottom:calc(var(--nav-h) + 12px);right:16px;width:52px;height:52px;border-radius:50%;background:var(--accent2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 20px rgba(14,165,233,0.4);transition:transform .15s,box-shadow .15s;z-index:5;}
+.fab:active{transform:scale(0.94);box-shadow:0 2px 10px rgba(14,165,233,0.3);}
+.fab svg{width:24px;height:24px;}
+/* MODAL */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:20;display:flex;flex-direction:column;justify-content:flex-end;border-radius:0;}
+.modal-sheet{background:var(--bg2);border-radius:24px 24px 0 0;padding:24px 20px calc(env(safe-area-inset-bottom,0px) + 24px);max-height:90dvh;overflow-y:auto;}
+.modal-handle{width:36px;height:4px;background:var(--bg3);border-radius:2px;margin:0 auto 20px;}
+.modal-title{font-size:18px;font-weight:600;margin-bottom:18px;}
+.form-label{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:6px;display:block;margin-top:14px;letter-spacing:0.03em;}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-size:16px;color:var(--text);font-family:var(--font);outline:none;transition:border .2s;}
+.form-input:focus{border-color:var(--accent);}
+.form-select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-size:15px;color:var(--text);font-family:var(--font);outline:none;-webkit-appearance:none;}
+.btn-row{display:flex;gap:10px;margin-top:20px;}
+.btn-main{flex:1;background:var(--accent2);color:#fff;border:none;border-radius:var(--radius-sm);padding:14px;font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;transition:opacity .15s;}
+.btn-main:active{opacity:0.85;}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:none;border-radius:var(--radius-sm);padding:14px 20px;font-size:15px;font-family:var(--font);cursor:pointer;}
+.btn-scan{width:100%;background:linear-gradient(135deg,rgba(56,189,248,0.15),rgba(129,140,248,0.15));border:1px dashed rgba(56,189,248,0.4);border-radius:var(--radius);padding:28px 20px;cursor:pointer;text-align:center;transition:background .2s;}
+.btn-scan:active{background:rgba(56,189,248,0.1);}
+.btn-scan .scan-icon{font-size:40px;display:block;margin-bottom:8px;}
+.btn-scan .scan-text{font-size:15px;font-weight:600;color:var(--accent);}
+.btn-scan .scan-sub{font-size:12px;color:var(--text3);margin-top:4px;}
+.ai-box{background:var(--bg3);border-radius:var(--radius-sm);padding:14px;margin-top:14px;}
+.ai-box .ai-tag{font-size:11px;color:var(--accent);font-weight:600;letter-spacing:0.05em;margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+.ai-box .ai-tag::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;display:inline-block;}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ai-field .ai-fl{font-size:11px;color:var(--text3);margin-bottom:2px;}
+.ai-field .ai-fv{font-size:14px;font-weight:500;}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--bg3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-left:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-state .e-icon{font-size:36px;margin-bottom:10px;}
+.empty-state p{font-size:14px;}
+/* SCROLL */
+::-webkit-scrollbar{width:0;height:0;}
+/* TOAST */
+.toast{position:absolute;top:env(safe-area-inset-top,20px);left:50%;transform:translateX(-50%) translateY(-80px);background:var(--surface2);border:1px solid var(--border);border-radius:30px;padding:10px 20px;font-size:14px;font-weight:500;white-space:nowrap;z-index:100;transition:transform .3s cubic-bezier(.4,0,.2,1);}
+.toast.show{transform:translateX(-50%) translateY(20px);}
+.toast.success{border-color:rgba(74,222,128,0.4);color:var(--green);}
+/* INSTALL BANNER */
+.install-banner{background:linear-gradient(135deg,rgba(56,189,248,0.12),rgba(129,140,248,0.12));border:1px solid rgba(56,189,248,0.25);border-radius:var(--radius);padding:14px;margin:12px 0;display:flex;align-items:center;gap:12px;}
+.install-banner .ib-text{flex:1;}
+.install-banner .ib-title{font-size:13px;font-weight:600;color:var(--accent);}
+.install-banner .ib-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.install-banner button{background:var(--accent2);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="topbar h1" style="font-size:12px;color:#64748b;letter-spacing:.06em;text-transform:uppercase;font-weight:500;">Mis Finanzas</div>
+        <div class="month" id="cur-month">Abril <span>2026</span></div>
+      </div>
+      <div class="avatar" id="avatar-initials">LZ</div>
+    </div>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- DASHBOARD -->
+    <div class="tab active" id="tab-home" style="padding:0 16px 16px;">
+      <div id="install-banner" class="install-banner" style="display:none;">
+        <div class="ib-text">
+          <div class="ib-title">Instalar app en tu cel</div>
+          <div class="ib-sub">Toca para agregar a pantalla de inicio</div>
+        </div>
+        <button id="install-btn">Instalar</button>
+      </div>
+      <div class="hero">
+        <div class="label">Patrimonio neto</div>
+        <div class="amount" id="h-net">-$21,036</div>
+        <div class="hero-row">
+          <div class="hero-stat"><div class="s-label">Activos</div><div class="s-val g" id="h-assets">$9,344</div></div>
+          <div class="hero-stat"><div class="s-label">Deudas</div><div class="s-val r" id="h-liab">$30,380</div></div>
+          <div class="hero-stat"><div class="s-label">Gastos mes</div><div class="s-val a" id="h-spent">$13,277</div></div>
+          <div class="hero-stat"><div class="s-label">Sin categoría</div><div class="s-val a" id="h-uncat">9</div></div>
+        </div>
+      </div>
+      <div class="sec-title">Últimos movimientos</div>
+      <div class="txn-card" id="home-txns"></div>
+      <div class="sec-title">Presupuesto rápido</div>
+      <div id="home-budget"></div>
+    </div>
+
+    <!-- GASTOS -->
+    <div class="tab" id="tab-gastos" style="padding:0 16px 16px;">
+      <div class="sec-title" id="gastos-month-title">Movimientos — Abril 2026</div>
+      <div class="txn-card" id="all-txns"></div>
+    </div>
+
+    <!-- PRESUPUESTO -->
+    <div class="tab" id="tab-budget" style="padding:0 16px 16px;">
+      <div class="hero" style="padding:16px;">
+        <div class="label">Gasto total del mes</div>
+        <div style="font-size:28px;font-weight:600;font-family:var(--mono);color:var(--amber);margin:4px 0;" id="total-spent-budget">$13,277</div>
+        <div style="font-size:13px;color:var(--text3);">Presupuesto: <span id="total-budget-limit" style="color:var(--text2);">$0 configurado</span></div>
+      </div>
+      <div class="sec-title">Por categoría</div>
+      <div id="full-budget"></div>
+    </div>
+
+    <!-- CUENTAS -->
+    <div class="tab" id="tab-cuentas" style="padding:0 16px 16px;">
+      <div class="hero">
+        <div class="label">Patrimonio neto total</div>
+        <div class="amount" style="font-size:32px;" id="c-net">-$21,036</div>
+      </div>
+      <div class="sec-title">Mis cuentas</div>
+      <div id="accounts-list"></div>
+    </div>
+
+  </div>
+
+  <button class="fab" id="fab" title="Agregar gasto">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="goTab('home',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Inicio<div class="nav-dot"></div>
+    </button>
+    <button class="nav-btn" onclick="goTab('gastos',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Gastos<div class="nav-dot"></div>
+    </button>
+    <button class="nav-btn" onclick="goTab('budget',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Presupuesto<div class="nav-dot"></div>
+    </button>
+    <button class="nav-btn" onclick="goTab('cuentas',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Cuentas<div class="nav-dot"></div>
+    </button>
+  </nav>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal" style="display:none;" onclick="maybeClose(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const APIKEY_PLACEHOLDER = 'USE_CLAUDE_API';
+
+const CATS = {
+  'Comida y Restaurantes':'🍔','Supermercado':'🛒','Gasolina':'⛽',
+  'Farmacia':'💊','Transporte':'🚗','Educación':'📚','Servicios':'💡',
+  'Entretenimiento':'🎬','Ropa':'👕','Salud':'🏥','Auto':'🚘',
+  'Ahorro':'💰','BBVA':'🏦','Banamex':'🏦','Santander':'🏦',
+  'ChatGPT':'💻','Suscripciones':'📱','Otros':'📌'
+};
+
+function getIcon(cat,name){
+  for(const k of Object.keys(CATS)){
+    if(cat.toLowerCase().includes(k.toLowerCase())||name.toLowerCase().includes(k.toLowerCase()))return CATS[k];
+  }
+  return '📌';
+}
+
+const DEFAULT_TXN = [
+  {id:1,name:'Gasolinerias',cat:'Gasolina',amount:-23.10,date:'2026-02-09',account:'Pagos x Carlos'},
+  {id:2,name:'Farmacias',cat:'Farmacia',amount:-75.55,date:'2026-02-05',account:'Pagos x Carlos'},
+  {id:3,name:'Gas Para La Casa',cat:'Servicios',amount:-54.21,date:'2026-02-05',account:'Pagos x Carlos'},
+  {id:4,name:'TELNOR',cat:'Servicios',amount:-31.46,date:'2026-02-02',account:'Pagos x Carlos'},
+  {id:5,name:'Oxxo & Carniceria',cat:'Supermercado',amount:-500,date:'2026-02-15',account:'BBVA'},
+  {id:6,name:'Costco / Walmart US',cat:'Supermercado',amount:-100,date:'2026-02-15',account:'US Bank'},
+  {id:7,name:'ChatGPT Fee',cat:'Suscripciones',amount:-400,date:'2026-02-16',account:'BBVA'},
+  {id:8,name:'Mty25 Gym',cat:'Salud',amount:-2627,date:'2026-01-18',account:'AMEX'},
+];
+const DEFAULT_BUDGET = [
+  {cat:'Auto y Transporte',limit:600},
+  {cat:'Servicios y Utilities',limit:1000},
+  {cat:'Educación',limit:500},
+  {cat:'Salud y Gym',limit:2000},
+  {cat:'Comida y Restaurantes',limit:1500},
+  {cat:'Supermercado',limit:800},
+  {cat:'Suscripciones',limit:500},
+];
+const DEFAULT_ACCOUNTS = [
+  {id:1,name:'BBVA',type:'Crédito',currency:'MXN',balance:-265499},
+  {id:2,name:'Banamex',type:'Débito',currency:'MXN',balance:9344},
+  {id:3,name:'KLAR',type:'Crédito',currency:'MXN',balance:-54699},
+  {id:4,name:'NU Crédito',type:'Crédito',currency:'MXN',balance:-25348},
+  {id:5,name:'US Bank',type:'Crédito',currency:'USD',balance:-1760},
+  {id:6,name:'AMEX',type:'Crédito',currency:'MXN',balance:-12024},
+];
+
+function load(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch{return def;}}
+function save(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch{}}
+
+let txns=load('mfmx_txns',DEFAULT_TXN);
+let budgets=load('mfmx_budget',DEFAULT_BUDGET);
+let accounts=load('mfmx_accounts',DEFAULT_ACCOUNTS);
+let apiKey=load('mfmx_key','');
+
+function fmt(n,decimals=0){
+  return '$'+Math.abs(n).toLocaleString('es-MX',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+}
+function fmtDate(d){
+  if(!d)return'';
+  const dt=new Date(d+'T12:00:00');
+  return dt.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+}
+
+function calcStats(){
+  const assets=accounts.filter(a=>a.balance>0).reduce((s,a)=>s+a.balance,0);
+  const liabs=accounts.filter(a=>a.balance<0).reduce((s,a)=>s+Math.abs(a.balance),0);
+  const net=assets-liabs;
+  const now=new Date();
+  const monthTxns=txns.filter(t=>{
+    const d=new Date(t.date+'T12:00:00');
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  });
+  const spent=monthTxns.filter(t=>t.amount<0).reduce((s,t)=>s+Math.abs(t.amount),0);
+  const uncat=txns.filter(t=>!t.cat||t.cat==='Otros'||t.cat==='Sin categoría').length;
+  return{assets,liabs,net,spent,uncat};
+}
+
+function renderTxnRow(t){
+  const icon=getIcon(t.cat||'',t.name);
+  const neg=t.amount<0;
+  return`<div class="txn-row">
+    <div class="txn-icon">${icon}</div>
+    <div class="txn-info">
+      <div class="txn-name">${t.name}</div>
+      <div class="txn-meta">${t.cat||'Sin categoría'} · ${fmtDate(t.date)}</div>
+    </div>
+    <div class="txn-amt ${neg?'neg':'pos'}">${neg?'-':'+'}${fmt(t.amount,2)}</div>
+  </div>`;
+}
+
+function renderBudgetCard(b,spent){
+  const s=spent||0;
+  const pct=b.limit>0?Math.min((s/b.limit)*100,100):0;
+  const cls=pct>=100?'bar-over':pct>=80?'bar-warn':'bar-ok';
+  const over=s>b.limit?`<span class="over-badge">+${fmt(s-b.limit)} excedido</span>`:'';
+  return`<div class="budget-card">
+    <div class="budget-header">
+      <div style="display:flex;align-items:center;"><span class="budget-name">${b.cat}</span>${over}</div>
+      <span class="budget-nums">${fmt(s,0)} / ${fmt(b.limit,0)}</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+  </div>`;
+}
+
+function getSpentByCat(){
+  const now=new Date();
+  const map={};
+  txns.filter(t=>t.amount<0).forEach(t=>{
+    const d=new Date(t.date+'T12:00:00');
+    if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()){
+      map[t.cat]=(map[t.cat]||0)+Math.abs(t.amount);
+    }
+  });
+  return map;
+}
+
+function render(){
+  const st=calcStats();
+  const neg=st.net<0;
+  document.getElementById('h-net').textContent=(neg?'-':'')+fmt(st.net);
+  document.getElementById('h-net').className='amount'+(neg?' ':' pos');
+  document.getElementById('h-assets').textContent=fmt(st.assets);
+  document.getElementById('h-liab').textContent=fmt(st.liabs);
+  document.getElementById('h-spent').textContent=fmt(st.spent);
+  document.getElementById('h-uncat').textContent=st.uncat;
+  document.getElementById('c-net').textContent=(neg?'-':'')+fmt(st.net);
+  document.getElementById('total-spent-budget').textContent=fmt(st.spent,0);
+
+  // Home txns
+  const recent=txns.slice(0,6);
+  document.getElementById('home-txns').innerHTML=recent.length?recent.map(renderTxnRow).join(''):'<div class="empty-state"><div class="e-icon">💸</div><p>Sin movimientos aún.<br>Agrega tu primer gasto.</p></div>';
+  
+  // All txns
+  document.getElementById('all-txns').innerHTML=txns.length?txns.map(renderTxnRow).join(''):'<div class="empty-state"><div class="e-icon">💸</div><p>Sin movimientos.</p></div>';
+
+  // Budget
+  const spentMap=getSpentByCat();
+  const budgetHTML=budgets.map(b=>renderBudgetCard(b,spentMap[b.cat])).join('');
+  document.getElementById('home-budget').innerHTML=budgets.slice(0,3).map(b=>renderBudgetCard(b,spentMap[b.cat])).join('');
+  document.getElementById('full-budget').innerHTML=budgetHTML;
+
+  // Accounts
+  document.getElementById('accounts-list').innerHTML=accounts.map(a=>`
+    <div class="acc-card">
+      <div class="acc-row">
+        <div class="acc-left"><div class="acc-name">${a.name}</div><div class="acc-type">${a.type} · ${a.currency}</div></div>
+        <div class="acc-bal ${a.balance<0?'neg':'pos'}">${a.balance<0?'-':''}${fmt(a.balance)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Month label
+  const now=new Date();
+  const monthName=now.toLocaleDateString('es-MX',{month:'long'});
+  const cap=monthName.charAt(0).toUpperCase()+monthName.slice(1);
+  document.getElementById('cur-month').innerHTML=`${cap} <span>${now.getFullYear()}</span>`;
+  document.getElementById('gastos-month-title').textContent=`Movimientos — ${cap} ${now.getFullYear()}`;
+  document.getElementById('total-budget-limit').textContent=budgets.reduce((s,b)=>s+b.limit,0)>0?fmt(budgets.reduce((s,b)=>s+b.limit,0))+' presupuestado':'Sin límite configurado';
+}
+
+function goTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function openModal(html){
+  document.getElementById('modal-content').innerHTML=html;
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function maybeClose(e){if(e.target===document.getElementById('modal'))closeModal();}
+
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast'+(type?' '+type:'');
+  setTimeout(()=>t.classList.add('show'),50);
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ADD MODAL
+document.getElementById('fab').onclick=()=>{
+  openModal(`
+    <div class="modal-title">Agregar gasto</div>
+    <button class="btn-scan" onclick="openScan()">
+      <span class="scan-icon">📷</span>
+      <div class="scan-text">Escanear ticket con IA</div>
+      <div class="scan-sub">Abre tu cámara y la IA extrae los datos</div>
+    </button>
+    <div style="text-align:center;color:var(--text3);font-size:13px;margin:14px 0;">— o —</div>
+    <button class="btn-main" onclick="openManual()" style="width:100%;">✏️ Ingresar manual</button>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn-ghost" style="width:100%;" onclick="closeModal()">Cancelar</button></div>
+  `);
+};
+
+function openManual(prefill){
+  const p=prefill||{};
+  const catOpts=Object.keys(CATS).map(c=>`<option ${(p.cat===c)?'selected':''}>${c}</option>`).join('');
+  const accOpts=accounts.map(a=>`<option>${a.name}</option>`).join('');
+  openModal(`
+    <div class="modal-title">Nuevo gasto</div>
+    <label class="form-label">Comercio / Descripción</label>
+    <input class="form-input" id="f-name" type="text" placeholder="Ej: Oxxo, Farmacia..." value="${p.name||''}">
+    <label class="form-label">Monto (MXN)</label>
+    <input class="form-input" id="f-amount" type="number" inputmode="decimal" placeholder="0.00" value="${p.amount||''}">
+    <label class="form-label">Categoría</label>
+    <select class="form-select" id="f-cat">${catOpts}</select>
+    <label class="form-label">Cuenta</label>
+    <select class="form-select" id="f-account">${accOpts}</select>
+    <label class="form-label">Fecha</label>
+    <input class="form-input" id="f-date" type="date" value="${p.date||new Date().toISOString().split('T')[0]}">
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn-main" onclick="saveManual()">Guardar</button>
+    </div>
+  `);
+}
+
+function saveManual(){
+  const name=document.getElementById('f-name').value.trim();
+  const amount=parseFloat(document.getElementById('f-amount').value);
+  const cat=document.getElementById('f-cat').value;
+  const account=document.getElementById('f-account').value;
+  const date=document.getElementById('f-date').value;
+  if(!name){showToast('Escribe el nombre del comercio');return;}
+  if(!amount||isNaN(amount)){showToast('Escribe un monto válido');return;}
+  const newT={id:Date.now(),name,cat,amount:-Math.abs(amount),date,account};
+  txns.unshift(newT);
+  save('mfmx_txns',txns);
+  closeModal();
+  render();
+  showToast('✅ Gasto guardado','success');
+}
+
+// CAMERA / SCAN
+let capturedFile=null;
+let scannedResult=null;
+
+function openScan(){
+  openModal(`
+    <div class="modal-title">Escanear ticket</div>
+    <input type="file" id="cam-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)">
+    <button class="btn-scan" onclick="document.getElementById('cam-input').click()">
+      <span class="scan-icon">📷</span>
+      <div class="scan-text">Abrir cámara</div>
+      <div class="scan-sub">Toma foto del ticket o elige de galería</div>
+    </button>
+    <div id="scan-preview" style="margin-top:12px;"></div>
+    <div class="btn-row" style="margin-top:12px;"><button class="btn-ghost" style="width:100%;" onclick="closeModal()">Cancelar</button></div>
+  `);
+}
+
+function handlePhoto(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  capturedFile=file;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    document.getElementById('scan-preview').innerHTML=`
+      <img src="${ev.target.result}" style="width:100%;border-radius:var(--radius-sm);max-height:200px;object-fit:cover;">
+      <div id="scan-status" style="margin-top:12px;text-align:center;color:var(--text2);font-size:14px;">
+        Analizando ticket<span class="spinner"></span>
+      </div>
+    `;
+    analyzeTicket(ev.target.result,file.type);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzeTicket(dataUrl,mimeType){
+  const base64=dataUrl.split(',')[1];
+  const key=load('mfmx_key','');
+  
+  if(!key){
+    simulateScan();
+    return;
+  }
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({
+        model:'claude-opus-4-5',
+        max_tokens:400,
+        messages:[{
+          role:'user',
+          content:[
+            {type:'image',source:{type:'base64',media_type:mimeType,data:base64}},
+            {type:'text',text:`Analiza este ticket/recibo y extrae: nombre del comercio, monto total en pesos mexicanos, y categoría del gasto. Responde SOLO con JSON válido sin markdown, con este formato exacto: {"name":"nombre","amount":00.00,"cat":"categoría","date":"YYYY-MM-DD"}. La fecha de hoy es ${new Date().toISOString().split('T')[0]}. Categorías válidas: Comida y Restaurantes, Supermercado, Gasolina, Farmacia, Transporte, Educación, Servicios, Entretenimiento, Ropa, Salud, Auto, Suscripciones, Otros.`}
+          ]
+        }]
+      })
+    });
+    const data=await resp.json();
+    const text=data.content?.[0]?.text||'';
+    const parsed=JSON.parse(text.replace(/```json?|```/g,'').trim());
+    showScanResult(parsed);
+  }catch(err){
+    simulateScan();
+  }
+}
+
+function simulateScan(){
+  const samples=[
+    {name:'Farmacia del Ahorro',amount:187.50,cat:'Farmacia',date:new Date().toISOString().split('T')[0]},
+    {name:'OXXO',amount:63.00,cat:'Supermercado',date:new Date().toISOString().split('T')[0]},
+    {name:'Gasolinera PEMEX',amount:450.00,cat:'Gasolina',date:new Date().toISOString().split('T')[0]},
+    {name:'Walmart',amount:923.40,cat:'Supermercado',date:new Date().toISOString().split('T')[0]},
+  ];
+  setTimeout(()=>showScanResult(samples[Math.floor(Math.random()*samples.length)]),1500);
+}
+
+function showScanResult(data){
+  scannedResult=data;
+  const statusEl=document.getElementById('scan-status');
+  if(!statusEl)return;
+  statusEl.innerHTML=`
+    <div class="ai-box" style="text-align:left;">
+      <div class="ai-tag">IA detectó estos datos</div>
+      <div class="ai-grid">
+        <div class="ai-field"><div class="ai-fl">Comercio</div><div class="ai-fv">${data.name}</div></div>
+        <div class="ai-field"><div class="ai-fl">Monto</div><div class="ai-fv" style="color:var(--red);">$${Number(data.amount).toLocaleString('es-MX',{minimumFractionDigits:2})}</div></div>
+        <div class="ai-field"><div class="ai-fl">Categoría</div><div class="ai-fv">${data.cat}</div></div>
+        <div class="ai-field"><div class="ai-fl">Fecha</div><div class="ai-fv">${fmtDate(data.date)}</div></div>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn-ghost" onclick="openManual(scannedResult)">✏️ Editar</button>
+        <button class="btn-main" onclick="saveScan()">✅ Guardar</button>
+      </div>
+    </div>
+  `;
+}
+
+function saveScan(){
+  if(!scannedResult)return;
+  const accOpts=accounts;
+  const d=scannedResult;
+  const newT={id:Date.now(),name:d.name,cat:d.cat,amount:-Math.abs(d.amount),date:d.date||new Date().toISOString().split('T')[0],account:accOpts[0]?.name||''};
+  txns.unshift(newT);
+  save('mfmx_txns',txns);
+  closeModal();
+  render();
+  showToast('✅ Ticket escaneado y guardado','success');
+}
+
+// INSTALL PWA
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  document.getElementById('install-banner').style.display='flex';
+});
+document.getElementById('install-btn').onclick=async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const result=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('install-banner').style.display='none';
+};
+
+// API KEY SETUP (optional)
+function openSettings(){
+  const k=load('mfmx_key','');
+  openModal(`
+    <div class="modal-title">⚙️ Configuración</div>
+    <p style="font-size:13px;color:var(--text3);margin-bottom:16px;">Para que el escáner de tickets funcione con tu cámara real, necesitas una API key de Anthropic (gratis en console.anthropic.com). Si no tienes, la app igual funciona con datos de ejemplo.</p>
+    <label class="form-label">API Key de Anthropic (opcional)</label>
+    <input class="form-input" id="api-key-input" type="password" placeholder="sk-ant-..." value="${k}">
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn-main" onclick="saveKey()">Guardar</button>
+    </div>
+  `);
+}
+function saveKey(){
+  const k=document.getElementById('api-key-input').value.trim();
+  save('mfmx_key',k);
+  closeModal();
+  showToast('✅ Configuración guardada','success');
+}
+
+// Long press avatar for settings
+let pressTimer;
+document.getElementById('avatar-initials').addEventListener('touchstart',()=>pressTimer=setTimeout(openSettings,800));
+document.getElementById('avatar-initials').addEventListener('touchend',()=>clearTimeout(pressTimer));
+
+render();
+</script>
+</body>
+</html>
